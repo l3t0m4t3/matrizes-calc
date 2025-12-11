@@ -56,66 +56,15 @@
 <body>
   <h1>Matrizes</h1>
 
-
-  <br><br>
-
   <input type="number" id="tamanho" min="1" max="10" placeholder="Tamanho n">
   <button onclick="ShowTab()">Gerar matriz n×n</button>
 
   <table id="help"></table>
   <div id="resultado"></div>
 
-  <!-- Tabela 2x2 -->
-  <div id="tab_2x2" style="display: none;">
-    <h2>Tabela 2x2</h2>
-    <table>
-      <tr>
-        <td><input type="number" id="a11"></td>
-        <td><input type="number" id="a12"></td>
-      </tr>
-      <tr>
-        <td><input type="number" id="a21"></td>
-        <td><input type="number" id="a22"></td>
-      </tr>
-    </table>
-    <button onclick="calc2x2()">Calcular Determinante</button>
-    <div id="determinante_2x2"></div>
-  </div>
-
-  <!-- Tabela 3x3 -->
-  <div id="tab_3x3" style="display: none;">
-    <h2>Tabela 3x3</h2>
-    <table>
-      <tr>
-        <td><input type="number" id="b11"></td>
-        <td><input type="number" id="b12"></td>
-        <td><input type="number" id="b13"></td>
-      </tr>
-      <tr>
-        <td><input type="number" id="b21"></td>
-        <td><input type="number" id="b22"></td>
-        <td><input type="number" id="b23"></td>
-      </tr>
-      <tr>
-        <td><input type="number" id="b31"></td>
-        <td><input type="number" id="b32"></td>
-        <td><input type="number" id="b33"></td>
-      </tr>
-    </table>
-    <button onclick="calc3x3()">Calcular Determinante</button>
-    <div id="determinante_3x3"></div>
-  </div>
-
   <script>
-    function mostrarTabela() {
-      const t2 = document.getElementById("s_2x2").checked;
-      const t3 = document.getElementById("s_3x3").checked;
 
-      document.getElementById("tab_2x2").style.display = t2 ? "block" : "none";
-      document.getElementById("tab_3x3").style.display = t3 ? "block" : "none";
-    }
-
-    // 🔢 Gera uma tabela n×n dinamicamente
+    // 🔢 Gera a tabela n×n dinamicamente
     function ShowTab() {
       const tamanho = parseInt(document.getElementById("tamanho").value);
       const socorro = document.getElementById("help");
@@ -129,6 +78,11 @@
       socorro.innerHTML = "";
       resultado.innerText = "";
 
+      // 🧹 Remove botão anterior, se existir
+      const botaoAntigo = document.getElementById("btnCalcular");
+      if (botaoAntigo) botaoAntigo.remove();
+
+      // Criar matriz
       for (let x = 0; x < tamanho; x++) {
         const linha = document.createElement("tr");
         for (let y = 0; y < tamanho; y++) {
@@ -141,15 +95,17 @@
         }
         socorro.appendChild(linha);
       }
-      
+
+      // Criar botão único de calcular
       const botao = document.createElement("button");
+      botao.id = "btnCalcular"; // 🔑 ID para controle
       botao.textContent = "Calcular Determinante";
       botao.onclick = () => calcNxN(tamanho);
       socorro.after(botao);
     }
 
     function calcNxN(n) {
-      // monta a matriz com os valores dos inputs
+      // monta a matriz com valores
       const matriz = [];
       for (let i = 0; i < n; i++) {
         const linha = [];
@@ -177,32 +133,6 @@
       return det;
     }
 
-    function calc2x2() {
-      const a11 = +document.getElementById("a11").value;
-      const a12 = +document.getElementById("a12").value;
-      const a21 = +document.getElementById("a21").value;
-      const a22 = +document.getElementById("a22").value;
-      const det = a11 * a22 - a12 * a21;
-      document.getElementById("determinante_2x2").innerText = `Determinante: ${det}`;
-    }
-
-    function calc3x3() {
-      const b11 = +document.getElementById("b11").value;
-      const b12 = +document.getElementById("b12").value;
-      const b13 = +document.getElementById("b13").value;
-      const b21 = +document.getElementById("b21").value;
-      const b22 = +document.getElementById("b22").value;
-      const b23 = +document.getElementById("b23").value;
-      const b31 = +document.getElementById("b31").value;
-      const b32 = +document.getElementById("b32").value;
-      const b33 = +document.getElementById("b33").value;
-
-      const det =
-        (b11 * b22 * b33 + b12 * b23 * b31 + b13 * b21 * b32) -
-        (b13 * b22 * b31 + b11 * b23 * b32 + b12 * b21 * b33);
-
-      document.getElementById("determinante_3x3").innerText = `Determinante: ${det}`;
-    }
   </script>
 </body>
 
