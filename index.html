@@ -64,7 +64,7 @@
 
   <script>
 
-    // 🔢 Gera a tabela n×n dinamicamente
+
     function ShowTab() {
       const tamanho = parseInt(document.getElementById("tamanho").value);
       const socorro = document.getElementById("help");
@@ -78,11 +78,9 @@
       socorro.innerHTML = "";
       resultado.innerText = "";
 
-      // 🧹 Remove botão anterior, se existir
       const botaoAntigo = document.getElementById("btnCalcular");
       if (botaoAntigo) botaoAntigo.remove();
 
-      // Criar matriz
       for (let x = 0; x < tamanho; x++) {
         const linha = document.createElement("tr");
         for (let y = 0; y < tamanho; y++) {
@@ -96,16 +94,14 @@
         socorro.appendChild(linha);
       }
 
-      // Criar botão único de calcular
       const botao = document.createElement("button");
-      botao.id = "btnCalcular"; // 🔑 ID para controle
+      botao.id = "btnCalcular";
       botao.textContent = "Calcular Determinante";
       botao.onclick = () => calcNxN(tamanho);
       socorro.after(botao);
     }
 
     function calcNxN(n) {
-      // monta a matriz com valores
       const matriz = [];
       for (let i = 0; i < n; i++) {
         const linha = [];
