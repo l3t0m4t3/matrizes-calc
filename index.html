@@ -61,6 +61,8 @@
 
   <table id="help"></table>
   <div id="resultado"></div>
+  <div id="animacao" style="margin-top:20px; font-size:18px; white-space:pre-wrap;"></div>
+
 
   <script>
 
@@ -100,6 +102,16 @@
       botao.onclick = () => calcNxN(tamanho);
       socorro.after(botao);
     }
+    function escreverAnimado(texto, elementoId, velocidade = 25) {
+      let i = 0;
+      const elem = document.getElementById(elementoId);
+      elem.innerHTML = "";
+      const intervalo = setInterval(() => {
+        elem.innerHTML += texto.charAt(i);
+        i++;
+        if (i >= texto.length) clearInterval(intervalo);
+      }, velocidade);
+    }
 
     function calcNxN(n) {
       const matriz = [];
@@ -112,22 +124,59 @@
         matriz.push(linha);
       }
 
-      const det = determinante(matriz);
+      const { det, texto } = determinante(matriz);
+
       document.getElementById("resultado").innerText = `Determinante da matriz ${n}×${n}: ${det}`;
+
+      // Animação do passo a passo
+      escreverAnimado(texto, "animacao", 10);
     }
 
-    function determinante(m) {
+
+    function determinante(m, nivel = 0) {
       const n = m.length;
-      if (n === 1) return m[0][0];
-      if (n === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
 
-      let det = 0;
-      for (let j = 0; j < n; j++) {
-        const submatriz = m.slice(1).map(linha => linha.filter((_, col) => col !== j));
-        det += ((j % 2 === 0 ? 1 : -1) * m[0][j] * determinante(submatriz));
+      // Para guardar o texto do passo a passo
+      let texto = "";
+
+      // Recuo para deixar mais organizado
+      const indent = "   ".repeat(nivel);
+
+      if (n === 1) {
+        texto += `${indent}det([${m[0][0]}]) = ${m[0][0]}\n`;
+        return { det: m[0][0], texto };
       }
-      return det;
+
+      if (n === 2) {
+        const det2 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        texto += `${indent}det([[${m[0][0]}, ${m[0][1]}], [${m[1][0]}, ${m[1][1]}]]) = `
+        texto += `${m[0][0]}·${m[1][1]} - ${m[0][1]}·${m[1][0]} = ${det2}\n`;
+        return { det: det2, texto };
+      }
+
+      let detFinal = 0;
+
+      texto += `${indent}Expandindo pela linha 1:\n`;
+
+      for (let j = 0; j < n; j++) {
+        const sub = m.slice(1).map(linha => linha.filter((_, col) => col !== j));
+        const sinal = (j % 2 === 0 ? 1 : -1);
+        const cofactor = sinal * m[0][j];
+
+        texto += `${indent}→ a₁${j + 1} = ${m[0][j]}, cofator = ${cofactor}\n`;
+
+        const resSub = determinante(sub, nivel + 1);
+        detFinal += cofactor * resSub.det;
+
+        texto += resSub.texto;
+        texto += `${indent}Parcial: ${cofactor} · det(submatriz) = ${cofactor * resSub.det}\n\n`;
+      }
+
+      texto += `${indent}Resultado final: det = ${detFinal}\n`;
+
+      return { det: detFinal, texto };
     }
+
 
   </script>
 </body>
